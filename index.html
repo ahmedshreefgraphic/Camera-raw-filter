@@ -14,12 +14,12 @@ body{direction:ltr;background:var(--bg);color:var(--tx);font:12.5px/1.3 "Segoe U
 main{flex:1;display:flex;min-height:0}
 #stage{flex:1;position:relative;display:flex;align-items:center;justify-content:center;background:#262626;min-width:0;padding:14px 14px 34px}
 canvas#view{max-width:100%;max-height:100%}
-#ovl{position:absolute;pointer-events:none;touch-action:none;cursor:crosshair}
+#ovl{position:absolute;pointer-events:none;touch-action:none;cursor:var(--cur-cross)}
 #zoom{position:absolute;left:12px;bottom:9px;color:var(--mut)}
 #ba{position:absolute;right:10px;bottom:5px;padding:3px 10px}
 aside{width:300px;background:var(--panel);overflow-y:auto;border-left:1px solid #1d1d1d}
 #hist{width:100%;height:84px;background:#2a2a2a;display:block}
-button,.btn{font:inherit;color:var(--tx);background:#454545;border:1px solid #5a5a5a;border-radius:4px;padding:5px 14px;cursor:pointer;user-select:none}
+button,.btn{font:inherit;color:var(--tx);background:#454545;border:1px solid #5a5a5a;border-radius:4px;padding:5px 14px;cursor:var(--cur-arrow);user-select:none}
 button:hover,.btn:hover{border-color:#8a8a8a}
 button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
 button.sm{padding:3px 10px;font-size:12px}
@@ -29,11 +29,11 @@ button.act{background:#5a5a5a;border-color:#9a9a9a}
 .edit b{font-weight:600}
 .prof{padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
 select{font:inherit;color:var(--tx);background:var(--ctl);border:1px solid #555;border-radius:3px;padding:3px 6px;min-width:120px}
-.sec-h{display:flex;align-items:center;gap:8px;padding:11px 14px;font-weight:600;cursor:pointer;border-bottom:1px solid var(--line)}
+.sec-h{display:flex;align-items:center;gap:8px;padding:11px 14px;font-weight:600;cursor:var(--cur-arrow);border-bottom:1px solid var(--line)}
 .sec-h .chev{display:inline-block;transition:transform .15s}
 .sec.closed .chev{transform:rotate(-90deg)}
 .sec.closed .sec-b{display:none}
-.eye{margin-left:auto;background:none;border:0;padding:0 2px;font-size:15px;color:var(--tx);cursor:pointer}
+.eye{margin-left:auto;background:none;border:0;padding:0 2px;font-size:15px;color:var(--tx);cursor:var(--cur-arrow)}
 .sec.off .eye{opacity:.35}
 .sec-b{padding:2px 14px 10px}
 .row{display:grid;grid-template-columns:1fr 54px;align-items:center;gap:0 8px;margin:9px 0 0}
@@ -46,13 +46,13 @@ input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;ba
 input[type=range]::-moz-range-track{height:3px;border-radius:2px;background:var(--trk,linear-gradient(90deg,#4a4a4a,#f2f2f2))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:9px;margin-top:4px;background:#d6d6d6;clip-path:polygon(50% 0,100% 100%,0 100%)}
 input[type=range]::-moz-range-thumb{width:11px;height:9px;border:0;border-radius:0;background:#d6d6d6;clip-path:polygon(50% 0,100% 100%,0 100%)}
-.wheel{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#888 0%,rgba(136,136,136,0) 70%),conic-gradient(red,yellow,lime,cyan,blue,magenta,red);touch-action:none;cursor:crosshair}
+.wheel{position:relative;width:100%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#888 0%,rgba(136,136,136,0) 70%),conic-gradient(red,yellow,lime,cyan,blue,magenta,red);touch-action:none;cursor:var(--cur-cross)}
 .wheel i{position:absolute;width:9px;height:9px;border:2px solid #fff;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 2px #000;pointer-events:none}
 footer{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#323232;border-top:1px solid #1d1d1d}
 footer .sp{flex:1;color:var(--mut)}
 #st{direction:ltr;position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;z-index:9;color:#fff}
 #stTx{width:min(560px,92vw);background:#2b2b2b;color:#ddd;border:1px solid #555;border-radius:4px;font:12px monospace;padding:8px}
-#rd{padding:4px 14px;color:var(--mut);font-variant-numeric:tabular-nums;cursor:pointer;background:#303030;border-bottom:1px solid #1d1d1d}
+#rd{padding:4px 14px;color:var(--mut);font-variant-numeric:tabular-nums;cursor:var(--cur-arrow);background:#303030;border-bottom:1px solid #1d1d1d}
 .gbar{display:flex;align-items:center;gap:6px;margin:10px 0 6px}.gbar span{margin-right:auto}
 .gm{width:30px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center}.gbar .gm{padding:0}
 .gm svg{width:14px;height:14px;display:block;flex:none}
@@ -63,17 +63,41 @@ footer .sp{flex:1;color:var(--mut)}
 #ov img{max-width:100%;max-height:75%}
 @media (max-width:760px){main{flex-direction:column}aside{width:auto;height:46%;border-left:0;border-top:1px solid #1d1d1d}footer .sp{display:none}footer{flex-wrap:wrap}}
 /* Cursor affordances: the pointer shows what can be touched */
-input[type=range]{cursor:pointer}
-input[type=range]::-webkit-slider-runnable-track{cursor:pointer}
-input[type=range]::-webkit-slider-thumb{cursor:pointer}
-input[type=range]::-moz-range-thumb{cursor:pointer}
-.row,.row label,.row output{cursor:pointer}
-select{cursor:pointer}
-input[type=text],input.num{cursor:text}
-#stage{cursor:default}
-button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"]{cursor:default}
-input[readonly],.num[readonly]{cursor:default}
+/* Camera Raw shows the vertical double arrow over a slider, and the plain arrow
+   over the label and the value box beside it (his photos). */
+input[type=range]{cursor:var(--cur-ns)}
+input[type=range]::-webkit-slider-runnable-track{cursor:var(--cur-ns)}
+input[type=range]::-webkit-slider-thumb{cursor:var(--cur-ns)}
+input[type=range]::-moz-range-thumb{cursor:var(--cur-ns)}
+input[type=range]::-moz-range-track{cursor:var(--cur-ns)}
+.row,.row label,.row output{cursor:var(--cur-arrow)}
+select{cursor:var(--cur-arrow)}
+input[type=text],input.num,textarea{cursor:var(--cur-ibeam)}
+#stage{cursor:var(--cur-arrow)}
+button:disabled,input:disabled,select:disabled,textarea:disabled,[aria-disabled="true"]{cursor:var(--cur-arrow)}
+input[readonly],.num[readonly]{cursor:var(--cur-arrow)}
 </style>
+<style id="curstyle">
+/* The pointers are drawn here in black with a thin white edge, so they stay
+   visible on the dark panels and on a bright photo, instead of the white
+   system pointer. Hot spots: arrow 4,3 / both double arrows 16,16 /
+   magnifier 13,13 / hand 15,15 / I-beam 16,16. Each one falls back to the
+   plain CSS cursor if a browser refuses the drawn image. */
+:root{
+--cur-arrow:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cGF0aCBkPSJNNCAzIEw0IDIzLjYgTDkuMyAxOC41IEwxMi43IDI2LjkgTDE2LjggMjUuMiBMMTMuNCAxNy4yIEwyMC45IDE3LjIgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00IDMgTDQgMjMuNiBMOS4zIDE4LjUgTDEyLjcgMjYuOSBMMTYuOCAyNS4yIEwxMy40IDE3LjIgTDIwLjkgMTcuMiBaIiBmaWxsPSIjMDAwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=") 4 3, default;
+--cur-ns:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cGF0aCBkPSJNMTYgMi41IEwyMiA5LjYgTDE4LjIgOS42IEwxOC4yIDIyLjQgTDIyIDIyLjQgTDE2IDI5LjUgTDEwIDIyLjQgTDEzLjggMjIuNCBMMTMuOCA5LjYgTDEwIDkuNiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE2IDIuNSBMMjIgOS42IEwxOC4yIDkuNiBMMTguMiAyMi40IEwyMiAyMi40IEwxNiAyOS41IEwxMCAyMi40IEwxMy44IDIyLjQgTDEzLjggOS42IEwxMCA5LjYgWiIgZmlsbD0iIzAwMCIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+") 16 16, ns-resize;
+--cur-col:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cGF0aCBkPSJNMi41IDE2IEw5LjYgMTAgTDkuNiAxMy44IEwyMi40IDEzLjggTDIyLjQgMTAgTDI5LjUgMTYgTDIyLjQgMjIgTDIyLjQgMTguMiBMOS42IDE4LjIgTDkuNiAyMiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTIuNSAxNiBMOS42IDEwIEw5LjYgMTMuOCBMMjIuNCAxMy44IEwyMi40IDEwIEwyOS41IDE2IEwyMi40IDIyIEwyMi40IDE4LjIgTDkuNiAxOC4yIEw5LjYgMjIgWiIgZmlsbD0iIzAwMCIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEuMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+") 16 16, col-resize;
+--cur-cross:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cGF0aCBkPSJNMTYgNC41IEwxNiAyNy41IE00LjUgMTYgTDI3LjUgMTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMTYgNC41IEwxNiAyNy41IE00LjUgMTYgTDI3LjUgMTYiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==") 16 16, crosshair;
+--cur-ibeam:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cGF0aCBkPSJNMTYgNSBMMTYgMjcgTTEyLjYgNSBMMTkuNCA1IE0xMi42IDI3IEwxOS40IDI3IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTE2IDUgTDE2IDI3IE0xMi42IDUgTDE5LjQgNSBNMTIuNiAyNyBMMTkuNCAyNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEuNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+") 16 16, text;
+--cur-zoom-in:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48Y2lyY2xlIGN4PSIxMyIgY3k9IjEzIiByPSI4LjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjQiLz48Y2lyY2xlIGN4PSIxMyIgY3k9IjEzIiByPSI4LjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNMTkuMyAxOS4zIEwyOC4zIDI4LjMiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2LjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xOS4zIDE5LjMgTDI4LjMgMjguMyIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTkuNCAxMyBMMTYuNiAxMyIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTEzIDkuNCBMMTMgMTYuNiIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+") 13 13, zoom-in;
+--cur-zoom-out:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48Y2lyY2xlIGN4PSIxMyIgY3k9IjEzIiByPSI4LjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0LjQiLz48Y2lyY2xlIGN4PSIxMyIgY3k9IjEzIiByPSI4LjMiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIyLjIiLz48cGF0aCBkPSJNMTkuMyAxOS4zIEwyOC4zIDI4LjMiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI2LjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xOS4zIDE5LjMgTDI4LjMgMjguMyIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTkuNCAxMyBMMTYuNiAxMyIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjIuMSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+") 13 13, zoom-out;
+--cur-grab:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cGF0aCBkPSJNOS40IDIwLjAgTDkuNCA5LjggQTEuOCAxLjggMCAwIDEgMTMuMCA5LjggTDEzLjAgMTYuNCBMMTMuNCAxNi40IEwxMy40IDYuOCBBMS44IDEuOCAwIDAgMSAxNy4wIDYuOCBMMTcuMCAxNi40IEwxNy40IDE2LjQgTDE3LjQgOC4zIEExLjggMS44IDAgMCAxIDIxLjAgOC4zIEwyMS4wIDE2LjQgTDIxLjQgMTYuNCBMMjEuNCAxMS44IEExLjggMS44IDAgMCAxIDI1LjAgMTEuOCBMMjUuMCAyMS42IEMyNS4wIDI2LjcgMjEuOSAyOS43IDE3LjEgMjkuNyBDMTMuMCAyOS43IDEwLjUgMjguMiA4LjUgMjUuMCBMNC45IDE5LjMgQTIuMCAyLjAgMCAwIDEgOC4zIDE2LjcgTDkuNCAxOC4zIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNOS40IDIwLjAgTDkuNCA5LjggQTEuOCAxLjggMCAwIDEgMTMuMCA5LjggTDEzLjAgMTYuNCBMMTMuNCAxNi40IEwxMy40IDYuOCBBMS44IDEuOCAwIDAgMSAxNy4wIDYuOCBMMTcuMCAxNi40IEwxNy40IDE2LjQgTDE3LjQgOC4zIEExLjggMS44IDAgMCAxIDIxLjAgOC4zIEwyMS4wIDE2LjQgTDIxLjQgMTYuNCBMMjEuNCAxMS44IEExLjggMS44IDAgMCAxIDI1LjAgMTEuOCBMMjUuMCAyMS42IEMyNS4wIDI2LjcgMjEuOSAyOS43IDE3LjEgMjkuNyBDMTMuMCAyOS43IDEwLjUgMjguMiA4LjUgMjUuMCBMNC45IDE5LjMgQTIuMCAyLjAgMCAwIDEgOC4zIDE2LjcgTDkuNCAxOC4zIFoiIGZpbGw9IiMwMDAiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==") 15 15, grab;
+--cur-grabbing:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgdmlld0JveD0iMCAwIDMyIDMyIj48cGF0aCBkPSJNOS44IDE2LjggTDkuOCAxMy40IEExLjkgMS45IDAgMCAxIDEzLjYgMTMuNCBMMTMuNiAxNi4wIEwxMy42IDExLjggQTEuOSAxLjkgMCAwIDEgMTcuNCAxMS44IEwxNy40IDE2LjAgTDE3LjQgMTMuMSBBMS45IDEuOSAwIDAgMSAyMS4yIDEzLjEgTDIxLjIgMTcuMyBMMjEuMiAxNC44IEExLjkgMS45IDAgMCAxIDI1LjAgMTQuOCBMMjUuMCAyMS44IEMyNS4wIDI2LjkgMjEuNiAyOS45IDE2LjcgMjkuOSBDMTIuMyAyOS45IDkuNyAyOC4zIDcuOSAyNS4xIEw0LjkgMTkuNiBBMi4wIDIuMCAwIDAgMSA4LjMgMTcuMCBMOS44IDE4LjYgWiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik05LjggMTYuOCBMOS44IDEzLjQgQTEuOSAxLjkgMCAwIDEgMTMuNiAxMy40IEwxMy42IDE2LjAgTDEzLjYgMTEuOCBBMS45IDEuOSAwIDAgMSAxNy40IDExLjggTDE3LjQgMTYuMCBMMTcuNCAxMy4xIEExLjkgMS45IDAgMCAxIDIxLjIgMTMuMSBMMjEuMiAxNy4zIEwyMS4yIDE0LjggQTEuOSAxLjkgMCAwIDEgMjUuMCAxNC44IEwyNS4wIDIxLjggQzI1LjAgMjYuOSAyMS42IDI5LjkgMTYuNyAyOS45IEMxMi4zIDI5LjkgOS43IDI4LjMgNy45IDI1LjEgTDQuOSAxOS42IEEyLjAgMi4wIDAgMCAxIDguMyAxNy4wIEw5LjggMTguNiBaIiBmaWxsPSIjMDAwIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=") 15 15, grabbing;
+}
+html,body{cursor:var(--cur-arrow)}
+#view{cursor:var(--cur-zoom-in)}
+</style>
+<script>window.CUR={arrow:'var(--cur-arrow)',ns:'var(--cur-ns)',col:'var(--cur-col)',cross:'var(--cur-cross)',ibeam:'var(--cur-ibeam)',zi:'var(--cur-zoom-in)',zo:'var(--cur-zoom-out)',grab:'var(--cur-grab)',grabbing:'var(--cur-grabbing)'};</script>
 </head>
 <body>
 <div id="top"><span>RAW Develop</span><span id="fname">sample.png</span><span></span></div>
@@ -168,7 +192,7 @@ function buildCurve(b){
   const bar=document.createElement('div');bar.style.cssText='display:flex;gap:6px;margin:8px 0';
   ['m','r','g','b'].forEach(c=>{const bt=document.createElement('button');bt.className='sm';bt.textContent=c==='m'?'RGB':c.toUpperCase();bt.onclick=()=>{cvCh=c;sel=-1;cvDraw()};bar.append(bt)});
   const rs=document.createElement('button');rs.className='sm';rs.textContent='Reset';rs.onclick=resetCurve;bar.append(rs);
-  const cs=document.createElement('canvas');cs.width=cs.height=256;cs.tabIndex=0;cs.style.cssText='width:100%;aspect-ratio:1;background:#2b2b2b;touch-action:none;cursor:crosshair;display:block';
+  const cs=document.createElement('canvas');cs.width=cs.height=256;cs.tabIndex=0;cs.style.cssText='width:100%;aspect-ratio:1;background:#2b2b2b;touch-action:none;cursor:var(--cur-cross);display:block';
   const io=document.createElement('div');io.style.cssText='display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px';
   io.innerHTML='<span>Input</span><input class="num" style="width:56px"><span>Output</span><input class="num" style="width:56px">';
   const [ni,no]=io.querySelectorAll('input');
@@ -711,7 +735,7 @@ $('#pngBtn').onclick=()=>exportImg('image/png');
 $('#jpgBtn').onclick=()=>exportImg('image/jpeg');
 $('#ovClose').onclick=()=>{$('#ov').style.display='none'};
 let pick=false;const eyed=$('#eyed');
-eyed.onclick=()=>{pick=!pick;eyed.classList.toggle('act',pick);view.style.cursor=pick?'crosshair':''};
+eyed.onclick=()=>{pick=!pick;eyed.classList.toggle('act',pick);if(pick)view.style.cursor=CUR.cross;else if(window.__cur)window.__cur();else view.style.cursor=''};
 view.addEventListener('pointerdown',e=>{
   if(!pick||!srcImg)return;
   const sr=geoGet(false),rc=view.getBoundingClientRect(),cx=Math.round((e.clientX-rc.left)/rc.width*sr.width),cy=Math.round((e.clientY-rc.top)/rc.height*sr.height);
@@ -721,7 +745,7 @@ view.addEventListener('pointerdown',e=>{
   const q=Math.max(1e-4,B)/Math.max(1e-4,R),T=Math.max(-100,Math.min(100,(q-1)/(q+1)/.004));
   const m=(R*(1+.004*T)+B*(1-.004*T))/2,N=Math.max(-100,Math.min(100,(G-m)/(.003*G+.0015*m)));
   setters.temp(Math.round(T),true);setters.tint(Math.round(N),true);
-  pick=false;eyed.classList.remove('act');view.style.cursor='';
+  pick=false;eyed.classList.remove('act');if(window.__cur)window.__cur();else view.style.cursor='';
 });
 let labMode=false;const rd=$('#rd');
 rd.onclick=()=>{labMode=!labMode};
@@ -955,7 +979,7 @@ sample();
 #stage{overflow:hidden}
 #view{transform-origin:50% 50%;will-change:transform}
 #zbar{position:absolute;left:12px;bottom:6px;display:flex;align-items:center;gap:4px;z-index:3}
-#zbar button{padding:2px 8px;min-width:24px;font-size:12px;line-height:16px;background:#3f3f3f;border:1px solid #5a5a5a;border-radius:3px;color:#d4d4d4;cursor:pointer}
+#zbar button{padding:2px 8px;min-width:24px;font-size:12px;line-height:16px;background:#3f3f3f;border:1px solid #5a5a5a;border-radius:3px;color:#d4d4d4;cursor:var(--cur-arrow)}
 #zbar button:hover{border-color:#8a8a8a}
 #zbar button.act{background:#5a5a5a;border-color:#9a9a9a}
 #zbar #zoom{position:static;left:auto;bottom:auto;min-width:56px;text-align:center;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -981,7 +1005,7 @@ sample();
 
   /* ---------------- state ---------------- */
   var Z = { z: 1, tx: 0, ty: 0 };
-  var zoomTool = false, baMode = 'hold', splitPos = 0.5;
+  var zoomTool = false, baMode = 'hold', splitPos = 0.5, clickZoom = null, altDown = false;
   var pan = null, dragSplit = false, spaceDown = false;
   var bCv = null, bKey = '';
 
@@ -1046,13 +1070,33 @@ sample();
     if (q > 0 && Math.abs(q - p) > 0.5) setZoom(Z.z * (p / q), null, null);
   }
 
+  /* Cursor map, taken from his Photoshop / Camera Raw screenshots:
+     over the work canvas the magnifier with the plus, a hand while the picture
+     can be dragged (zoomed in), the closed hand while dragging, and the
+     crosshair whenever a picker tool owns the canvas. */
+  window.__cur = function () { updateCursor(); };
   function updateCursor() {
-    if (cropMode) { viewEl.style.cursor = ''; return; }
-    if (zoomTool) viewEl.style.cursor = 'zoom-in';
-    else if (pan) viewEl.style.cursor = 'grabbing';
-    else if (Z.z > 1.001) viewEl.style.cursor = 'grab';
-    else viewEl.style.cursor = '';
+    if (cropMode) { viewEl.style.cursor = CUR.arrow; return; }
+    if (pan) viewEl.style.cursor = CUR.grabbing;
+    else if (altDown) viewEl.style.cursor = CUR.zo;
+    else if (zoomTool) viewEl.style.cursor = CUR.zi;
+    else if (Z.z > 1.001) viewEl.style.cursor = CUR.grab;
+    else viewEl.style.cursor = CUR.zi;
   }
+
+  /* Alt turns the magnifier into the minus one, exactly as the zoom tool does in
+     Camera Raw. It only repaints a cursor we own, so a picker tool's crosshair
+     is left alone. */
+  function magUpdate() {
+    if (cropMode) return;
+    var c = viewEl.style.cursor;
+    if (c !== '' && c !== CUR.zi && c !== CUR.zo && c !== CUR.grab) return;
+    if (altDown) viewEl.style.cursor = CUR.zo;
+    else updateCursor();
+  }
+  addEventListener('keydown', function (e) { if (e.key === 'Alt' && !altDown) { altDown = true; magUpdate(); } });
+  addEventListener('keyup', function (e) { if (e.key === 'Alt' && altDown) { altDown = false; magUpdate(); } });
+  addEventListener('blur', function () { if (altDown) { altDown = false; magUpdate(); } });
 
   /* ---------------- before/after ---------------- */
   function neutralParams() {
@@ -1213,6 +1257,13 @@ sample();
       setZoom(e.altKey ? Z.z / 1.6 : Z.z * 1.6, e.clientX, e.clientY);
       return;
     }
+    /* the magnifier is the cursor on the canvas, so a plain click has to zoom.
+       Only when the canvas is actually showing the magnifier (no picker tool owns
+       it) and the pointer did not move. */
+    if (e.button === 0 && e.target === viewEl && e.pointerType !== 'touch' &&
+        (viewEl.style.cursor === CUR.zi || viewEl.style.cursor === CUR.zo)) {
+      clickZoom = { x: e.clientX, y: e.clientY, alt: altDown };
+    }
     if (Z.z > 1.001 || e.button === 1 || spaceDown) {
       pan = { x: e.clientX, y: e.clientY, tx: Z.tx, ty: Z.ty };
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1222,6 +1273,7 @@ sample();
   });
 
   stage.addEventListener('pointermove', function (e) {
+    if (!!e.altKey !== altDown) { altDown = !!e.altKey; magUpdate(); }
     if (dragSplit) {
       var s = stage.getBoundingClientRect();
       splitPos = Math.max(0.03, Math.min(0.97, (e.clientX - s.left) / s.width));
@@ -1237,9 +1289,20 @@ sample();
 
   function endDrag() {
     if (!pan && !dragSplit) return;
+    clickZoom = null;
     pan = null; dragSplit = false; updateCursor();
   }
-  stage.addEventListener('pointerup', endDrag);
+  stage.addEventListener('pointerup', function (e) {
+    if (clickZoom && Math.abs(e.clientX - clickZoom.x) < 6 && Math.abs(e.clientY - clickZoom.y) < 6) {
+      var c = clickZoom; clickZoom = null;
+      pan = null; dragSplit = false;
+      setZoom(c.alt ? Z.z / 1.6 : Z.z * 1.6, c.x, c.y);
+      updateCursor();
+      return;
+    }
+    clickZoom = null;
+    endDrag();
+  });
   stage.addEventListener('pointercancel', endDrag);
   stage.addEventListener('pointerleave', function (e) { if (e.buttons === 0) endDrag(); });
 
@@ -1961,7 +2024,7 @@ sample();
 
   function updateCursor() {
     if (cropMode) return;
-    viewEl.style.cursor = tool ? 'crosshair' : (window.__zx && window.__zx.state().z > 1.001 ? 'grab' : '');
+    if (tool) viewEl.style.cursor = CUR.cross; else if (window.__cur) window.__cur(); else viewEl.style.cursor = '';
   }
 
   /* keep the overlay in step with zoom / draw */
@@ -2141,7 +2204,7 @@ sample();
     }
     draw(1, 1, loOn, '#6cf');
     draw(w - 2, -1, hiOn, '#f66');
-    c.style.cursor = 'pointer';
+    c.style.cursor = CUR.arrow;
     c.title = 'مثلثات الإنذار: أزرق = سواد محروق، أحمر = أبيض محروق (اضغط لعرضهم على الصورة)';
   }
 
@@ -2161,7 +2224,7 @@ sample();
 <style id="re-css">
 #reo{position:absolute;left:0;top:0;pointer-events:none;z-index:2;display:none}
 #tstrip{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:3px;z-index:4}
-#tstrip button{width:26px;height:26px;padding:0;font-size:13px;line-height:1;background:rgba(52,52,52,.92);border:1px solid #5a5a5a;border-radius:3px;color:#d4d4d4;cursor:pointer}
+#tstrip button{width:26px;height:26px;padding:0;font-size:13px;line-height:1;background:rgba(52,52,52,.92);border:1px solid #5a5a5a;border-radius:3px;color:#d4d4d4;cursor:var(--cur-arrow)}
 #tstrip button:hover{border-color:#9a9a9a}
 #tstrip button.act{background:#3b8fe6;border-color:#3b8fe6;color:#fff}
 .snrow{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
@@ -2291,7 +2354,7 @@ sample();
   btn.addEventListener('click', function () {
     reTool = !reTool;
     btn.classList.toggle('act', reTool);
-    viewEl.style.cursor = reTool ? 'crosshair' : '';
+    if (reTool) viewEl.style.cursor = CUR.cross; else if (window.__cur) window.__cur(); else viewEl.style.cursor = '';
     if (reTool && window.__lm) window.__lm.tool(null);
   });
 
@@ -2452,7 +2515,7 @@ footer .sp{display:none}
 /* ---- Detail: the small disclosure triangle each row carries in the original,
    its sub-parameters, and the grey note under the section ---- */
 .row.hasd{grid-template-columns:1fr 46px 9px;gap:0 4px}
-.row.hasd .dchev{grid-column:3;grid-row:1;width:9px;height:14px;padding:0;background:none;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#b9b9b9}
+.row.hasd .dchev{grid-column:3;grid-row:1;width:9px;height:14px;padding:0;background:none;border:0;display:flex;align-items:center;justify-content:center;cursor:var(--cur-arrow);color:#b9b9b9}
 .dchev i{display:block;width:0;height:0;border-right:4.5px solid currentColor;border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transition:transform .15s}
 .dchev.open i{transform:rotate(-90deg)}
 .dsub{display:none;margin:2px 0 0 6px;padding-left:9px;border-left:1px solid #474747}
@@ -2517,7 +2580,7 @@ footer .sp{display:none}
 #lbsec .row,#rfsec .row{margin:5px 0 0}
 #lbsec .row input[type=range],#rfsec .row input[type=range]{margin-top:0;height:12px}
 .lbf{display:flex;align-items:center;justify-content:space-between;margin:9px 0 1px;font-size:11px;color:#dedede}
-.lbf label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.lbf label{display:flex;align-items:center;gap:6px;cursor:var(--cur-arrow)}
 .lbf input[type=checkbox]{width:11px;height:11px;margin:0;accent-color:#c9c9c9}
 .lbi{display:flex;gap:4px}
 .lbi button{width:17px;height:17px;padding:0;font-size:10px;line-height:15px;background:#4a4a4a;border:1px solid #666;border-radius:2px;color:#dcdcdc}
@@ -2528,7 +2591,7 @@ footer .sp{display:none}
 .lbbokeh svg{width:19px;height:19px;display:block}
 #lbfr{position:relative;height:19px;background:#2f2f2f;border:1px solid #4a4a4a;border-radius:2px;margin:5px 0 0;overflow:hidden;touch-action:none}
 #lbfr canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-.lbrange{position:absolute;top:1px;bottom:1px;border:1px solid #e6e6e6;border-radius:9px;background:rgba(255,255,255,.12);cursor:grab;box-sizing:border-box}
+.lbrange{position:absolute;top:1px;bottom:1px;border:1px solid #e6e6e6;border-radius:9px;background:rgba(255,255,255,.12);cursor:var(--cur-grab);box-sizing:border-box}
 .lbrange i{position:absolute;top:50%;width:7px;height:7px;margin-top:-3.5px;background:#ededed;border-radius:50%;box-shadow:0 0 0 1px #2f2f2f}
 .lbrange i.l{left:-3px}.lbrange i.r{right:-3px}
 .lbrange i.c{left:50%;margin-left:-2px;width:4px;height:4px;margin-top:-2px;background:#cfcfcf}
@@ -2856,7 +2919,7 @@ footer .sp{display:none}
   pickBtn.addEventListener('click', function () {
     LB.pick = !LB.pick;
     pickBtn.classList.toggle('act', LB.pick);
-    viewEl.style.cursor = LB.pick ? 'crosshair' : '';
+    if (LB.pick) viewEl.style.cursor = CUR.cross; else if (window.__cur) window.__cur(); else viewEl.style.cursor = '';
     if (LB.pick) say('دوس على الصورة عند الجزء اللي عايزه يفضل حاد');
   });
 
@@ -2885,7 +2948,7 @@ footer .sp{display:none}
       LB.ref.paint = true;
       Array.prototype.forEach.call(tabs, function (o) { o.classList.toggle('act', o === b); });
       if (!LB.apply) { applyBox.checked = true; LB.apply = true; }
-      viewEl.style.cursor = 'crosshair';
+      viewEl.style.cursor = CUR.cross;
       say(b.dataset.m === 'focus' ? 'ارسم على الأجزاء اللي عايزها حادة' : 'ارسم على الأجزاء اللي عايزها ضبابية');
       sched();
     });
@@ -2966,7 +3029,7 @@ footer .sp{display:none}
     var r = viewEl.getBoundingClientRect();
     LB.fx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     LB.fy = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
-    LB.pick = false; pickBtn.classList.remove('act'); viewEl.style.cursor = '';
+    LB.pick = false; pickBtn.classList.remove('act'); if (window.__cur) window.__cur(); else viewEl.style.cursor = '';
     DEP.key = ''; hstDraw(); sched();
     say('نقطة الفوكس اتحركت');
   }, true);
@@ -3252,7 +3315,7 @@ footer .sp{display:none}
     TA.on = which === 'ta';
     if (csBtn) csBtn.classList.toggle('act', CS.on);
     if (taBtn) taBtn.classList.toggle('act', TA.on);
-    viewEl.style.cursor = (CS.on || TA.on) ? 'crosshair' : '';
+    if (CS.on || TA.on) viewEl.style.cursor = CUR.cross; else if (window.__cur) window.__cur(); else viewEl.style.cursor = '';
     if (CS.on) say('دوس على الصورة تثبّت قراءة لون. Shift+كليك يمسحهم.');
     if (TA.on) say('اسحب فوق أو تحت على الصورة تغيّر تشبّع اللون اللي تحت المؤشر.');
   }
@@ -3445,7 +3508,7 @@ footer .sp{display:none}
 </script>
 <style id="panel-css">
 /* ===== Resizable right column ===== */
-#split{flex:0 0 5px;width:5px;cursor:col-resize;background:#4a4a4a;border-left:1px solid #404040;border-right:1px solid #404040;position:relative;z-index:4}
+#split{flex:0 0 5px;width:5px;cursor:var(--cur-col);background:#4a4a4a;border-left:1px solid #404040;border-right:1px solid #404040;position:relative;z-index:4}
 #split:hover,#split.drag{background:#6d6d6d}
 #split::after{content:'';position:absolute;left:2px;top:50%;transform:translateY(-50%);width:1px;height:26px;background:#8a8a8a}
 #stage{min-width:0}
@@ -3761,7 +3824,7 @@ footer{height:auto;padding:8px 14px;gap:8px}
 #stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #cpMenu{position:fixed;left:0;top:0;z-index:80;display:none;padding:4px;background:#3a3a3a;border:1px solid #5f5f5f;border-radius:5px;box-shadow:0 8px 22px rgba(0,0,0,.55);direction:rtl;font:12.5px/1.3 "Segoe UI",system-ui,-apple-system,Tahoma,sans-serif;color:#d4d4d4}
 #cpMenu.on{display:block}
-#cpMenu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0;padding:8px 12px;background:none;border:0;border-radius:3px;color:#d4d4d4;font:inherit;text-align:right;cursor:pointer;white-space:nowrap}
+#cpMenu button{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;margin:0;padding:8px 12px;background:none;border:0;border-radius:3px;color:#d4d4d4;font:inherit;text-align:right;cursor:var(--cur-arrow);white-space:nowrap}
 #cpMenu button:hover,#cpMenu button:focus-visible{background:#4b4b4b;outline:0}
 #cpMenu button:active{background:#565656}
 #cpMenu svg{flex:0 0 14px;width:14px;height:14px;color:#cfcfcf}
@@ -4036,6 +4099,23 @@ footer{height:auto;padding:8px 14px;gap:8px}
     pasteGuard = setTimeout(readClipboardImage, 350);
   }, true);
 
+  /* Ctrl+C bakes the same full-resolution result as the menu's نسخ الصورة and
+     puts it on the clipboard. It only takes the shortcut when nothing is
+     selected and the focus is not in a text field, so normal text copying keeps
+     working. When the browser refuses the clipboard, saveInstead() downloads the
+     PNG and says so. */
+  document.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
+    if (e.key !== 'c' && e.key !== 'C') return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (tag === 'INPUT' && /^(text|number|search|email|url|tel|password)$/i.test(t.type || 'text')) return;
+    if (window.getSelection && String(window.getSelection()).length) return;
+    if (!cur) { toast('مفيش صورة مفتوحة. افتح صورة الأول.'); return; }
+    e.preventDefault();
+    doCopy();
+  }, true);
+
   menu.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-act]') : null;
     if (!b) return;
@@ -4088,7 +4168,7 @@ footer{height:auto;padding:8px 14px;gap:8px}
 #pbar .rd b{font-weight:400;color:#efefef}
 #pbar .btns{margin-left:auto;display:flex;gap:5px}
 #pbar button{width:24px;height:20px;padding:0;display:inline-flex;align-items:center;justify-content:center;
-  background:#5c5c5c;border:1px solid #6b6b6b;border-radius:2px;color:#e4e4e4;cursor:pointer}
+  background:#5c5c5c;border:1px solid #6b6b6b;border-radius:2px;color:#e4e4e4;cursor:var(--cur-arrow)}
 #pbar button:hover{background:#636363;border-color:#7a7a7a}
 #pbar button.act{background:#6d6d6d;border-color:#8a8a8a;color:#fff}
 #pbar svg{width:13px;height:13px;display:block}
