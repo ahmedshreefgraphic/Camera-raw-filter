@@ -3859,14 +3859,38 @@ footer{height:auto;padding:8px 14px;gap:8px}
 
   var SVG = 'xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"';
   var ICON_COPY = '<svg ' + SVG + '><rect x="5.4" y="5.4" width="8.1" height="8.1" rx="1.2"/><path d="M10.6 3.4H3.6a1.1 1.1 0 0 0-1.1 1.1v7"/></svg>';
+  var ICON_PASTE = '<svg ' + SVG + '><rect x="3.4" y="4.4" width="9.2" height="10.2" rx="1.2"/><path d="M6 4.4V3.2A1.2 1.2 0 0 1 7.2 2h1.6A1.2 1.2 0 0 1 10 3.2v1.2"/></svg>';
 
   /* ---------------------------------------------------------------- the menu */
   var menu = document.createElement('div');
   menu.id = 'cpMenu';
   menu.setAttribute('role', 'menu');
   menu.setAttribute('dir', 'rtl');
-  menu.innerHTML = '<button type="button" role="menuitem" data-act="copy">' + ICON_COPY + '<span>نسخ الصورة</span></button>';
+  menu.innerHTML =
+    '<button type="button" role="menuitem" data-act="copy">' + ICON_COPY + '<span>نسخ الصورة</span></button>' +
+    '<button type="button" role="menuitem" data-act="paste">' + ICON_PASTE + '<span>لصق صورة</span></button>';
   document.body.appendChild(menu);
+
+  /* the same two actions as plain buttons in the top bar, beside Export */
+  (function () {
+    var bar = document.getElementById('topbar');
+    if (!bar || document.getElementById('cpCopyBtn')) return;
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.id = 'cpCopyBtn';
+    copyBtn.textContent = 'نسخ الصورة';
+    copyBtn.title = 'Ctrl+C';
+    copyBtn.addEventListener('click', function () { doCopy(); });
+    var pasteBtn = document.createElement('button');
+    pasteBtn.type = 'button';
+    pasteBtn.id = 'cpPasteBtn';
+    pasteBtn.textContent = 'لصق صورة';
+    pasteBtn.title = 'Ctrl+V';
+    pasteBtn.addEventListener('click', function () { readClipboardImage(); });
+    var st = document.getElementById('stBtn');
+    if (st && st.parentNode === bar) { bar.insertBefore(copyBtn, st); bar.insertBefore(pasteBtn, st); }
+    else { bar.appendChild(copyBtn); bar.appendChild(pasteBtn); }
+  })();
 
   var toastEl = document.createElement('div');
   toastEl.id = 'cpToast';
@@ -3998,22 +4022,95 @@ footer{height:auto;padding:8px 14px;gap:8px}
     return 'open';
   }
 
+  /* Baking at full resolution is heavy synchronous work. It must not run
+     before clipboard.write() is called, or it eats the short user-gesture
+     window and the browser refuses the copy. So the write starts at once,
+     in the click / Ctrl+C itself, and the bake runs inside the promise the
+     browser is already waiting on. The edits it reads are the ones on
+     screen at the moment of copying: nothing can change while it bakes. */
+  function bakeLater() {
+    return new Promise(function (res, rej) {
+      setTimeout(function () { bakePNG().then(res, rej); }, 0);
+    });
+  }
+
+  var copying = false;
   function doCopy() {
     if (!cur) { toast('مفيش صورة مفتوحة. افتح صورة الأول.'); return; }
-    var p = bakePNG();
+    if (copying) return;
+    copying = true;
+    var p = bakeLater();
+    p.catch(function () { /* the paths below report the failure */ });
+    function done() { copying = false; }
+    function ok() {
+      done();
+      toast('اتنسخت بآخر تعديلات. روح فوتوشوب والزق بـ Ctrl+V.');
+    }
     if (navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) {
       try {
-        /* hand the browser a promise so the click still counts as a user gesture */
         var item = new ClipboardItem({ 'image/png': p });
-        navigator.clipboard.write([item]).then(function () {
-          toast('اتنسخت. تقدر تلزقها في واتساب أو وورد أو أي مكان.');
-        }, function () {
-          saveInstead(p);
+        navigator.clipboard.write([item]).then(ok, function () {
+          legacyCopy(p, ok, done);
         });
         return;
-      } catch (e) { /* older browser: fall through to saving */ }
+      } catch (e) { /* older browser: fall through to the legacy copy */ }
     }
-    saveInstead(p);
+    legacyCopy(p, ok, done);
+  }
+
+  /* Fallback for a browser that refuses the async clipboard (permission,
+     an old Firefox, a local file it will not grant): select the baked PNG
+     as an image and copy the selection, the same thing right-click >
+     Copy image does, which Photoshop pastes as pixels. Only if that also
+     fails is the PNG saved as a file. */
+  var legacyCopying = false;
+  function legacyCopy(p, ok, done) {
+    p.then(function (b) {
+      var url = URL.createObjectURL(b);
+      var holder = document.createElement('div');
+      holder.contentEditable = 'true';
+      holder.style.cssText = 'position:fixed;left:-99999px;top:0;opacity:0;pointer-events:none';
+      var img = document.createElement('img');
+      img.alt = '';
+      holder.appendChild(img);
+      document.body.appendChild(holder);
+      var prevFocus = document.activeElement;
+      var sel = window.getSelection();
+      var prevRanges = [];
+      if (sel) { for (var i = 0; i < sel.rangeCount; i++) prevRanges.push(sel.getRangeAt(i).cloneRange()); }
+      function finish(copied) {
+        legacyCopying = false;
+        if (holder.parentNode) holder.parentNode.removeChild(holder);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        if (sel) {
+          sel.removeAllRanges();
+          prevRanges.forEach(function (r) { sel.addRange(r); });
+        }
+        if (prevFocus && prevFocus.focus && prevFocus !== document.body) {
+          try { prevFocus.focus({ preventScroll: true }); } catch (e) { prevFocus.focus(); }
+        }
+        if (copied) { ok(); }
+        else { done(); saveInstead(Promise.resolve(b)); }
+      }
+      img.onload = function () {
+        var copied = false;
+        try {
+          holder.focus();
+          var range = document.createRange();
+          range.selectNode(img);
+          sel.removeAllRanges();
+          sel.addRange(range);
+          legacyCopying = true;
+          copied = document.execCommand('copy');
+        } catch (e) { copied = false; }
+        finish(copied);
+      };
+      img.onerror = function () { finish(false); };
+      img.src = url;
+    }, function () {
+      done();
+      toast('مش قادر أجهّز الصورة. جرّب تفتح الصورة تاني.');
+    });
   }
 
   function saveInstead(p) {
@@ -4031,21 +4128,28 @@ footer{height:auto;padding:8px 14px;gap:8px}
   var lastLoad = { t: 0, size: -1 };
   function loadBlob(b, name) {
     if (!b) return false;
-    if (!/^image\//.test(b.type || '')) { toast('اللي في الكليبورد مش صورة.'); return false; }
+    /* a bitmap copied out of Photoshop can arrive with no type at all;
+       let the decoder decide instead of turning it away here */
+    if (b.type && !/^image\//.test(b.type) && b.type !== 'application/octet-stream') {
+      toast('اللي في الكليبورد مش صورة.');
+      return false;
+    }
     var now = Date.now();
     if (now - lastLoad.t < 1200 && lastLoad.size === b.size) return true; /* keydown + paste both fired */
     lastLoad = { t: now, size: b.size };
     var url = URL.createObjectURL(b);
     var img = new Image();
     img.onload = function () {
-      URL.revokeObjectURL(url);
       setImage(img);
+      /* keep the URL alive while the editor holds this image */
+      setTimeout(function () { URL.revokeObjectURL(url); }, 300000);
       var f = document.getElementById('fname');
       if (f) { f.textContent = name || 'pasted.png'; }
       toast('اتفتحت الصورة اللي في الكليبورد.');
     };
     img.onerror = function () {
       URL.revokeObjectURL(url);
+      lastLoad = { t: 0, size: -1 };
       toast('مش قادر أفتح الصورة دي. جرّب صورة تانية أو زرار "فتح صورة".');
     };
     img.src = url;
@@ -4054,73 +4158,127 @@ footer{height:auto;padding:8px 14px;gap:8px}
 
   function readClipboardImage() {
     if (!(navigator.clipboard && navigator.clipboard.read)) {
-      toast('المتصفح ده مش بيسمح بقراءة الكليبورد. استخدم زرار "فتح صورة" أو اسحب الصورة على الصفحة.');
+      toast('المتصفح ده مش بيسمح بقراءة الكليبورد من الزرار. دوس Ctrl+V وانت واقف على الصورة.');
       return;
     }
     navigator.clipboard.read().then(function (items) {
-      var picked = null, i, j;
-      for (i = 0; i < items.length && !picked; i++) {
-        var types = items[i].types || [];
-        for (j = 0; j < types.length; j++) {
-          if (/^image\//.test(types[j])) { picked = { item: items[i], type: types[j] }; break; }
+      /* PNG first: it is what a Photoshop bitmap becomes on the way in,
+         and the type every browser can decode */
+      var pref = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/bmp', 'image/avif'];
+      var tries = [], i, j;
+      for (j = 0; j < pref.length; j++) {
+        for (i = 0; i < items.length; i++) {
+          if ((items[i].types || []).indexOf(pref[j]) >= 0) tries.push({ item: items[i], type: pref[j] });
         }
       }
-      if (!picked) { toast('مفيش صورة في الكليبورد. انسخ صورة الأول وبعدين جرّب.'); return; }
-      picked.item.getType(picked.type).then(function (b) {
-        loadBlob(b, 'pasted.png');
-      }, function () {
-        toast('مش قادر أقرا الصورة من الكليبورد. جرّب تحفظها وتفتحها من زرار "فتح صورة".');
-      });
+      for (i = 0; i < items.length; i++) {
+        var types = items[i].types || [];
+        for (j = 0; j < types.length; j++) {
+          if (/^image\//.test(types[j]) && pref.indexOf(types[j]) < 0) tries.push({ item: items[i], type: types[j] });
+        }
+      }
+      if (!tries.length) {
+        toast('مفيش صورة في الكليبورد. انسخ من فوتوشوب الأول: Shift+Ctrl+C بياخد كل اللي شايفه بآخر تعديلات.');
+        return;
+      }
+      (function attempt(k) {
+        if (k >= tries.length) {
+          toast('مش قادر أقرا الصورة من الكليبورد. جرّب Ctrl+V وانت واقف على الصورة.');
+          return;
+        }
+        tries[k].item.getType(tries[k].type).then(function (b) {
+          if (!loadBlob(b, 'pasted.png')) attempt(k + 1);
+        }, function () { attempt(k + 1); });
+      })(0);
     }, function () {
-      toast('المتصفح مش سامح أقرأ الكليبورد. جرّب Ctrl+V، أو احفظ الصورة وافتحها من زرار "فتح صورة".');
+      toast('المتصفح مش سامح أقرأ الكليبورد من الزرار. دوس Ctrl+V وانت واقف على الصورة.');
     });
+  }
+
+  /* e.code, not only e.key: with an Arabic keyboard layout Ctrl+C arrives
+     as key 'ؤ' and Ctrl+V as 'ر', and the shortcuts silently did nothing */
+  function isKey(e, code, letter) {
+    return e.code === code || e.key === letter || e.key === letter.toUpperCase();
+  }
+  function textField(t) {
+    if (!t) return false;
+    var tag = t.tagName;
+    if (tag === 'TEXTAREA' || tag === 'SELECT' || t.isContentEditable) return true;
+    return tag === 'INPUT' && /^(text|number|search|email|url|tel|password)$/i.test(t.type || 'text');
   }
 
   var pasteGuard = 0;
   document.addEventListener('paste', function (e) {
-    clearTimeout(pasteGuard);
     var cd = e.clipboardData;
     if (!cd) return;
     var f = null, i, items = cd.items || [];
     for (i = 0; i < items.length; i++) {
-      if (items[i].kind === 'file' && /^image\//.test(items[i].type)) { f = items[i].getAsFile(); break; }
+      if (items[i].kind === 'file' && (/^image\//.test(items[i].type) || !items[i].type)) {
+        f = items[i].getAsFile();
+        if (f) break;
+      }
     }
     if (!f && cd.files) {
-      for (i = 0; i < cd.files.length; i++) { if (/^image\//.test(cd.files[i].type)) { f = cd.files[i]; break; } }
+      for (i = 0; i < cd.files.length; i++) {
+        if (/^image\//.test(cd.files[i].type) || !cd.files[i].type) { f = cd.files[i]; break; }
+      }
     }
-    if (!f) return;
+    if (!f) {
+      /* no image in the paste event itself: leave the Ctrl+V fallback
+         timer running, it may still read one (a Photoshop bitmap is not
+         always exposed here). Pasting text into a field stays untouched. */
+      if (!textField(e.target) && navigator.clipboard && navigator.clipboard.read && !pasteGuard) {
+        pasteGuard = setTimeout(function () { pasteGuard = 0; readClipboardImage(); }, 350);
+      }
+      return;
+    }
+    clearTimeout(pasteGuard);
+    pasteGuard = 0;
     e.preventDefault();
     loadBlob(f, f.name || 'pasted.png');
   });
 
   document.addEventListener('keydown', function (e) {
-    if (!(e.ctrlKey || e.metaKey)) return;
-    if (e.key !== 'v' && e.key !== 'V') return;
-    var t = e.target, tag = t && t.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (!isKey(e, 'KeyV', 'v')) return;
+    /* a slider or a button holding focus still pastes the image; only a
+       real text field keeps its own Ctrl+V */
+    if (textField(e.target)) return;
     if (!(navigator.clipboard && navigator.clipboard.read)) return;
-    /* the browser's own paste event fires a moment later; only read it ourselves
-       when nothing delivered it */
+    /* the browser's own paste event fires a moment later; only read it
+       ourselves when that event delivered no image */
     clearTimeout(pasteGuard);
-    pasteGuard = setTimeout(readClipboardImage, 350);
+    pasteGuard = setTimeout(function () { pasteGuard = 0; readClipboardImage(); }, 350);
   }, true);
 
-  /* Ctrl+C bakes the same full-resolution result as the menu's نسخ الصورة and
-     puts it on the clipboard. It only takes the shortcut when nothing is
-     selected and the focus is not in a text field, so normal text copying keeps
-     working. When the browser refuses the clipboard, saveInstead() downloads the
-     PNG and says so. */
+  /* Ctrl+C (and Shift+Ctrl+C, the Photoshop copy-merged habit) bakes the
+     same full-resolution result as نسخ الصورة, with the latest edits, and
+     puts it on the clipboard. It only takes the shortcut when no text is
+     selected, so normal text copying keeps working. */
   document.addEventListener('keydown', function (e) {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
-    if (e.key !== 'c' && e.key !== 'C') return;
-    var t = e.target, tag = t && t.tagName;
-    if (tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
-    if (tag === 'INPUT' && /^(text|number|search|email|url|tel|password)$/i.test(t.type || 'text')) return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (!isKey(e, 'KeyC', 'c')) return;
+    var t = e.target;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (textField(t) && t.selectionStart !== t.selectionEnd) return;
     if (window.getSelection && String(window.getSelection()).length) return;
     if (!cur) { toast('مفيش صورة مفتوحة. افتح صورة الأول.'); return; }
     e.preventDefault();
     doCopy();
   }, true);
+
+  /* the browser's own Copy command (Edit menu, a layout the keydown
+     missed) copies the developed image too, unless text is selected */
+  document.addEventListener('copy', function (e) {
+    if (legacyCopying || copying) return;
+    var t = e.target;
+    if (t && (t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+    if (textField(t) && t.selectionStart !== t.selectionEnd) return;
+    if (window.getSelection && String(window.getSelection()).length) return;
+    if (!cur) return;
+    e.preventDefault();
+    doCopy();
+  });
 
   menu.addEventListener('click', function (e) {
     var b = e.target.closest ? e.target.closest('button[data-act]') : null;
@@ -4128,6 +4286,7 @@ footer{height:auto;padding:8px 14px;gap:8px}
     var act = b.getAttribute('data-act');
     closeMenu();
     if (act === 'copy') doCopy();
+    if (act === 'paste') readClipboardImage();
   });
 
   /* ---------------------------------------------------------------- test hooks */
@@ -4158,6 +4317,12 @@ footer{height:auto;padding:8px 14px;gap:8px}
     },
     copy: doCopy,
     paste: readClipboardImage,
+    buttons: function () {
+      return ['cpCopyBtn', 'cpPasteBtn'].map(function (id) {
+        var b = document.getElementById(id);
+        return b ? id + ':' + b.textContent.trim() : id + ':missing';
+      });
+    },
     toast: function () { return toastEl.classList.contains('on') ? toastEl.textContent : ''; }
   };
 })();
